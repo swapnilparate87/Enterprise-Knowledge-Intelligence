@@ -1,4 +1,5 @@
 """Retrieval-augmented answering: retrieve -> rerank -> generate (NVIDIA or Ollama) -> keep cited sources."""
+import json
 import re
 import time
 from collections import Counter
@@ -186,11 +187,20 @@ SUBJECT_PROMPT = (
 )
 CLARIFY_PROMPT = (
     "The user's question to a company-document assistant does not say what it refers to. Using the numbered "
-    "sources, ask ONE short clarifying question that offers up to 4 specific options the user might mean, "
-    "taken from the sources. Reply with only that question."
+    "sources, work out the distinct things the user most likely means.\n"
+    "Reply with JSON only, no other text, in this shape:\n"
+    '{"question": "<one short clarifying question, at most 8 words>", '
+    '"options": ["<option>", "<option>"]}\n'
+    "Rules: the question speaks to the user as 'you', asks them to choose, names the kind of thing they "
+    "must choose between, and never repeats their original question; 2 to 4 options; each option is a "
+    "short noun phrase (under 12 words) naming one specific thing from the sources; merge options that "
+    "overlap; no numbering, brackets, source tags or preamble."
 )
 # Tried and rejected: letting this prompt fall back to "not found" made the model use it on genuinely vague
-# questions too, and a worked example in the prompt got copied onto unrelated questions.
+# questions too, and a worked example in the prompt got copied onto unrelated questions. Free-text
+# clarifications came back wordy, with [1]-style numbering that looked like citations, so the model now
+# returns only the question and options, and format_clarification() lays them out consistently.
+CLARIFY_OPTION_NOISE = re.compile(r"^\s*(?:[-*•]|\(?\[?\d+[\].):]?\)?)\s*|\s*\[S?\d+\]")
 
 
 def should_check_clarity(query: str, history: list[dict] | None) -> bool:
@@ -208,11 +218,29 @@ def is_vague(query: str) -> bool:
     return subject.strip().upper().startswith("NONE")
 
 
+def format_clarification(raw: str) -> str:
+    """Turn the model's JSON into 'Which X do you mean?' plus a bullet list. If the model did not
+    return usable JSON, fall back to its text so the user still gets a clarifying question."""
+    try:
+        data = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
+        question = str(data["question"]).strip()
+        options = [CLARIFY_OPTION_NOISE.sub("", str(o)).strip().rstrip(".") for o in data["options"]]
+        options = list(dict.fromkeys(o for o in options if o))[:4]  # drop blanks and duplicates
+    except (ValueError, KeyError, TypeError):
+        return raw.strip()
+    if not question or len(options) < 2:
+        return raw.strip()
+    if not question.endswith("?"):
+        question = question.rstrip(".:") + "?"
+    question = question[:1].upper() + question[1:]
+    return question + "\n\n" + "\n".join(f"- {option[:1].upper()}{option[1:]}" for option in options)
+
+
 def clarifying_question(query: str, chunks: list[dict]) -> str:
     messages = build_messages(query, chunks)
     messages[0] = {"role": "system", "content": CLARIFY_PROMPT}
     messages[-1]["content"] = messages[-1]["content"].replace(CITATION_REMINDER, "")
-    return call_llm(messages)
+    return format_clarification(call_llm(messages))
 
 
 def _call_ollama(messages: list[dict], attempts: int = 2) -> str:

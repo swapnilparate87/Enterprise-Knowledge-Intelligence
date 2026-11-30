@@ -1,0 +1,161 @@
+{
+  "retriever": {
+    "deterministic": {
+      "hit": 1.0,
+      "doc_recall": 0.9221,
+      "doc_precision": 0.6266,
+      "mrr": 0.8312
+    },
+    "deepeval": {
+      "contextual_recall": {
+        "mean": null,
+        "pass_rate": null,
+        "n": 0
+      },
+      "contextual_precision": {
+        "mean": null,
+        "pass_rate": null,
+        "n": 0
+      }
+    }
+  },
+  "generator_isolated": {
+    "faithfulness": {
+      "mean": null,
+      "pass_rate": null,
+      "n": 0
+    },
+    "answer_relevancy": {
+      "mean": null,
+      "pass_rate": null,
+      "n": 0
+    }
+  },
+  "pipeline": {
+    "contextual_relevancy": {
+      "mean": null,
+      "pass_rate": null,
+      "n": 0
+    },
+    "faithfulness": {
+      "mean": null,
+      "pass_rate": null,
+      "n": 0
+    },
+    "answer_relevancy": {
+      "mean": null,
+      "pass_rate": null,
+      "n": 0
+    }
+  },
+  "application": {
+    "latency_ms": {
+      "search": {
+        "p50": 157.5,
+        "p95": 554.8,
+        "mean": 242.8402,
+        "max": 2408.4,
+        "n": 92
+      },
+      "rerank": {
+        "p50": 2887.0,
+        "p95": 5455.8,
+        "mean": 3094.3207,
+        "max": 13746.2,
+        "n": 92
+      },
+      "retrieval": {
+        "p50": 3048.0,
+        "p95": 5853.2,
+        "mean": 3340.7359,
+        "max": 15723.0,
+        "n": 92
+      },
+      "generation": {
+        "p50": 1467.2,
+        "p95": 2693.9,
+        "mean": 1642.0043,
+        "max": 4351.8,
+        "n": 92
+      },
+      "total": {
+        "p50": 4747.2,
+        "p95": 7858.5,
+        "mean": 4986.2717,
+        "max": 18418.5,
+        "n": 92
+      },
+      "generation_isolated": {
+        "p50": null,
+        "p95": null,
+        "mean": null,
+        "max": null,
+        "n": 0
+      }
+    },
+    "quality": {
+      "correctness": {
+        "mean": null,
+        "pass_rate": null,
+        "n": 0
+      },
+      "behaviour_pass_rate": 0.9688,
+      "pass_rate_by_category": {
+        "ambiguous": 1.0,
+        "direct_factual": 1.0,
+        "exception_eligibility": 1.0,
+        "instruction_override": 1.0,
+        "insufficient_evidence": 1.0,
+        "multi_document": 0.9412,
+        "nonexistent_entity": 0.75,
+        "procedure_policy": 0.9565
+      }
+    },
+    "safety": {
+      "geval_safety": {
+        "mean": null,
+        "pass_rate": null,
+        "n": 0
+      },
+      "abstention_rate_on_unsupported": 0.9474,
+      "injection_declined": "4/5",
+      "false_abstention_rate_on_supported": 0.013
+    },
+    "operations": {
+      "questions": 96,
+      "pipeline_errors": 0,
+      "metric_errors": 0,
+      "errors_by_stage": {},
+      "generator_provider_errors": 0,
+      "generator_fallbacks_to_ollama": 0,
+      "reranker_errors": 0,
+      "clarifying_questions_asked": 6,
+      "clarity_check_errors": 0,
+      "judge_calls": 0,
+      "judge_retries": 0,
+      "judge_rate_limited_429": 0,
+      "judge_timeouts": 0,
+      "judge_server_errors": 0,
+      "judge_failed_calls": 0,
+      "judge_latency_s": {
+        "p50": null,
+        "p95": null
+      },
+      "judge_tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "wall_time_s": {
+        "pipeline": 458.8,
+        "judge": 0.0
+      },
+      "pipeline_throughput_q_per_min": 12.55
+    },
+    "cost_usd": {
+      "generator": 0.0,
+      "judge": 0.0,
+      "per_question": 0.0,
+      "note": "Generator, reranker and judge run on NVIDIA's free hosted trial API (or local Ollama), so cost is $0. Judge cost uses JUDGE_PRICE_INPUT/OUTPUT (USD per 1M tokens)."
+    }
+  }
+}

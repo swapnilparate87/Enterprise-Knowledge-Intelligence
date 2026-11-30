@@ -148,6 +148,23 @@ def test_vague_question_gets_clarifying_question(fake_retrieval, clarity_on, mon
     assert rag.CITATION_REMINDER not in calls[0][-1]["content"]
 
 
+def test_clarification_json_is_formatted_as_question_and_bullets():
+    raw = ('Sure! {"question": "which limit do you mean", '
+           '"options": ["[1] corporate card limit.", "2) API rate limit [S2]", "API rate limit", "  "]}')
+    assert rag.format_clarification(raw) == (
+        "Which limit do you mean?\n\n- Corporate card limit\n- API rate limit"
+    )
+
+
+@pytest.mark.parametrize("raw", [
+    "Which limit do you mean: the card limit or the API limit?",        # not JSON
+    '{"question": "Which limit?", "options": ["card limit"]}',          # fewer than 2 options
+    '{"options": ["card limit", "API limit"]}',                         # no question
+])
+def test_clarification_falls_back_to_model_text(raw):
+    assert rag.format_clarification(raw) == raw.strip()
+
+
 def test_clear_short_question_is_answered_normally(fake_retrieval, clarity_on, monkeypatch):
     monkeypatch.setattr(rag, "_call_nvidia", lambda messages, **kw: "late marks")
     calls = fake_llm(monkeypatch, "Half a day [S1].")

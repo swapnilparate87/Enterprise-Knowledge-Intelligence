@@ -5,3 +5,4 @@ run_id,questions,judge_model,generator_model,top_k,hit,doc_recall,doc_precision,
 20261030-224133_rerank-nemotron-sample16,16,openai/gpt-oss-20b,nvidia/nemotron-3.5-lightning-30b-a3b,4,1.0,0.9375,0.7188,0.875,0.9688,1.0,1.0,0.3677,1.0,0.8854,0.9,0.9062,0.75,3791.6,152,0.0,nvidia/nemotron-3.5-rerank-8b
 20261030-231106_clarify-all96,96,,nvidia/nemotron-3.5-lightning-30b-a3b,4,1.0,0.9416,0.6851,,,,,,,,,,0.9583,6173.2,0,0.0,nvidia/nemotron-3.5-rerank-8b
 20261030-231632_clarify-sample16,16,openai/gpt-oss-20b,nvidia/nemotron-3.5-lightning-30b-a3b,4,1.0,0.9375,0.7188,0.875,0.9688,1.0,0.9375,0.3832,1.0,0.9688,0.8625,0.975,0.9375,3448.1,152,0.0,nvidia/nemotron-3.5-rerank-8b
+20261130-124609_clarify-format-localrerank-all96,96,,nvidia/nemotron-3.5-lightning-30b-a3b,4,1.0,0.9221,0.6266,,,,,,,,,,0.9688,7858.5,0,0.0,cross-encoder/ms-marco-MiniLM-L-6-v2
